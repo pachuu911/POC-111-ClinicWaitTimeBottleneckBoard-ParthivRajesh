@@ -1,0 +1,4 @@
+{
+  "output": { "filePath": "repomix-output.xml", "style": "xml" },
+  "ignore": { "customPatterns": ["data/fixtures/*.csv", "frontend/package-lock.json", "docs/screenshots/**", "docs/demo/**"] }
+}

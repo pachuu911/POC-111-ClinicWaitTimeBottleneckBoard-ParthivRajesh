@@ -57,7 +57,7 @@ function Workspace({ meta }: { meta: Meta }) {
   }, [delays.data, view.clinic, view.department]);
   const shownOnPhone = phoneStage ?? here[0]?.stage ?? "registration";
   const missing = view.department !== "" && !clinic.departments.includes(view.department);
-  const empty = board.data?.clinic_id === view.clinic && board.data.stages.every((s) => s.summary === null);
+  const empty = !board.loading && board.data !== null && board.data.stages.every((s) => s.summary === null);
 
   function openDelay(delay: Delay) {
     setListOpen(false);
@@ -83,7 +83,7 @@ function Workspace({ meta }: { meta: Meta }) {
         onClinic={(id) => { setPhoneStage(null); change({ clinic: id, open: null }); }} />
       <main className="flex flex-1 flex-col px-4 pb-3 md:px-8">
         <Headline clinic={clinic.name} here={here} all={delays.data?.delays ?? null} loading={delays.loading}
-          error={delays.error} compact={panelOpen} onRetry={delays.retry} onOpen={openDelay}
+          error={delays.error} compact={panelOpen} empty={empty} onRetry={delays.retry} onOpen={openDelay}
           onShowAll={() => { change({ open: null }); setListOpen(true); }} />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <Filters meta={meta} view={view} onChange={change}

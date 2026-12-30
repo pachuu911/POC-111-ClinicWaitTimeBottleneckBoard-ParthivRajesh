@@ -1,11 +1,12 @@
 import type { Delay } from "@/lib/types";
 import { WAITING_FOR, minutes } from "@/lib/format";
 
-export function Headline({ clinic, here, all, loading, error, onRetry, onOpen, onShowAll, compact }: {
+export function Headline({ clinic, here, all, loading, error, onRetry, onOpen, onShowAll, compact, empty }: {
   clinic: string; here: Delay[]; all: Delay[] | null; loading: boolean; error: string;
   onRetry: () => void; onOpen: (d: Delay) => void; onShowAll: () => void;
   /** Hide the cross-clinic list while the panel is open. */
   compact: boolean;
+  empty: boolean;
 }) {
   const worst = here[0];
   return (
@@ -14,6 +15,7 @@ export function Headline({ clinic, here, all, loading, error, onRetry, onOpen, o
         <h1 className="text-2xl leading-[1.2] font-semibold text-balance md:text-[1.75rem]">
           {error ? "The ranked delays could not load."
             : !all ? "Finding where patients wait too long."
+            : empty ? `At ${clinic}, there are no visits to show with these filters.`
             : !worst ? `At ${clinic}, no slot is past its target with these filters.`
             : `At ${clinic}, half of ${worst.department ? `${worst.department} ` : ""}patients wait over ${Math.round(worst.median)} minutes ${WAITING_FOR[worst.stage]}, ${worst.days} from ${worst.hours}.`}
         </h1>
