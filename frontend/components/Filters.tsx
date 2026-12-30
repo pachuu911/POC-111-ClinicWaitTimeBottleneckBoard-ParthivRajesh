@@ -74,10 +74,10 @@ function TargetEditor({ meta, view, onChange }: { meta: Meta; view: View; onChan
     <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} className={`${control} px-3`}>Change targets</button>
       {open && (
-        <div role="group" aria-label="Targets" className="absolute left-0 z-10 mt-2 w-72 border border-seam bg-fold p-4 max-w-[calc(100vw-2rem)]">
+        <div role="group" aria-label="Targets" className="absolute left-0 z-10 mt-2 w-80 border border-seam bg-fold p-4 max-w-[calc(100vw-2rem)]">
           <p className="mb-3 text-sm text-soft">Longest acceptable wait at each stage, in minutes.</p>
           {meta.stages.map((s) => (
-            <label key={s.id} className="mt-2 grid grid-cols-[6rem_minmax(0,1fr)_1.75rem] items-center gap-3">
+            <label key={s.id} className="mt-2 grid grid-cols-[7.5rem_minmax(0,1fr)_1.75rem] items-center gap-3">
               {s.label}
               <input type="range" min={min} max={max} value={view.targets[s.id]} className="w-full min-w-0 accent-mint"
                 onChange={(e) => set(s.id, Number(e.target.value))} />

@@ -76,3 +76,24 @@ export function Replay({ r, target }: { r: NonNullable<SlotDetail["replay"]>; ta
     </ul>
   );
 }
+
+/** Where the time goes between check-in and the doctor. The parts add up to the average wait. */
+export function Parts({ parts }: { parts: NonNullable<SlotDetail["parts"]> }) {
+  const top = Math.max(...parts.flatMap((p) => [p.here, p.usual ?? 0]));
+  return (
+    <ul className="space-y-2.5">
+      {parts.map((p) => (
+        <li key={p.label}>
+          <span className="flex justify-between gap-4">
+            <span>{p.label}</span>
+            <span><b>{minutes(p.here)}</b>{p.usual !== null && <span className="text-soft">, usually {minutes(p.usual)}</span>}</span>
+          </span>
+          <span className="mt-1 block h-3 bg-drape">
+            <span className="block h-full" style={{ width: `${Math.max(1, (p.here / top) * 100)}%`, background: p.usual !== null && p.waiting && p.here - p.usual >= 3 ? WARM : COOL }} />
+          </span>
+        </li>
+      ))}
+      <li className="text-sm text-soft">Average minutes. Waiting for the doctor includes arriving early for a booking.</li>
+    </ul>
+  );
+}

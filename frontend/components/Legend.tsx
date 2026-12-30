@@ -5,7 +5,7 @@ import { STEPS } from "@/lib/scale";
 export function Legend({ measure, pooled }: { measure: Measure; pooled: boolean }) {
   const edges = ["half", "target", "1.5\u00d7", "2.5\u00d7"];
   return (
-    <div className="flex items-end gap-4 text-sm text-soft">
+    <div className="flex flex-wrap items-end gap-x-4 text-sm text-soft">
       <div>
         <p>{measure === "median" ? "Typical wait" : "Slowest 1 in 10"} against target</p>
         <div className="mt-1 flex" aria-hidden="true">

@@ -24,15 +24,16 @@ export function About({ ref, meta }: { ref: Ref<HTMLDialogElement>; meta: Meta }
       </dl>
       <h3 className="mt-6 font-semibold">What the numbers mean</h3>
       <p className="mt-1 text-soft">
-        A wait runs from when a patient is ready for a stage until it starts. Booked patients who are ready early only
+        Check-in to doctor runs from check-in to the start of the consultation, including arriving early and time being
+        served. A stage wait runs from when a patient is ready for a stage until it starts. Booked patients who are ready early only
         start waiting for the doctor at their appointment time. A slot turns warm when at least half its patients wait past
         the target. The targets are planning assumptions you can change, not a health standard.
       </p>
       <h3 className="mt-5 font-semibold">Data</h3>
       <p className="mt-1 text-soft">
-        Synthetic records from {shortDate(meta.first_day)} to {shortDate(meta.last_day)}. Of {q.rows_read.toLocaleString("en-GB")} consultation
+        A fictional UAE clinic network (source SYN01). Synthetic records from {shortDate(meta.first_day)} to {shortDate(meta.last_day)}. Of {q.rows_read.toLocaleString("en-GB")} consultation
         rows, {q.rows_excluded} were set aside: {q.excluded_by_reason.missing_timestamp} with a missing
-        time, {q.excluded_by_reason.timestamps_out_of_order} with times out of order
+        time, {q.excluded_by_reason.negative_wait} seen before check-in, {q.excluded_by_reason.timestamps_out_of_order} with times out of order
         and {q.excluded_by_reason.duplicate_rows} duplicates.
       </p>
     </dialog>

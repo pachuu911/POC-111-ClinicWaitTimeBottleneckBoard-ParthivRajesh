@@ -5,6 +5,7 @@ import type { Board, Delay, Meta, StageId } from "@/lib/types";
 import { apiFilters, defaultView, readView, writeView, type View } from "@/lib/view";
 import { useApi } from "@/lib/useApi";
 import { PROJECT } from "@/lib/project";
+import { ArrivalSummary, KpiBar } from "./Arrival";
 import { DelaysPanel } from "./DelaysPanel";
 import { Filters } from "./Filters";
 import { Header } from "./Header";
@@ -66,6 +67,7 @@ function Workspace({ meta }: { meta: Meta }) {
       clinic: delay.clinic_id,
       // A doctor delay belongs to one department. Pooled with the others it can disappear.
       department: delay.department ?? view.department,
+      board: "stages",
       open: { stage: delay.stage, ...delay.worst_slot },
     });
   }
@@ -85,20 +87,21 @@ function Workspace({ meta }: { meta: Meta }) {
         <Headline clinic={clinic.name} here={here} all={delays.data?.delays ?? null} loading={delays.loading}
           error={delays.error} compact={panelOpen} empty={empty} onRetry={delays.retry} onOpen={openDelay}
           onShowAll={() => { change({ open: null }); setListOpen(true); }} />
+        <KpiBar board={board.data} meta={meta} view={view} onView={(next) => change({ board: next, open: null })} />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <Filters meta={meta} view={view} onChange={change}
             onReset={() => setView({ ...defaultView(meta), clinic: view.clinic })} />
-          <Legend measure={view.measure} pooled={!view.department} />
+          <Legend measure={view.measure} pooled={!view.department && view.board === "stages"} />
         </div>
 
-        <div className="mt-4 flex gap-1 md:hidden" role="group" aria-label="Stage shown">
-          {meta.stages.map((s) => (
+        {view.board === "stages" && <div className="mt-4 flex gap-1 md:hidden" role="group" aria-label="Stage shown">
+          {meta.stages.filter((s) => s.id !== "arrival").map((s) => (
             <button key={s.id} onClick={() => setPhoneStage(s.id)} aria-pressed={shownOnPhone === s.id}
               className="flex-1 border-b-2 border-seam py-2 text-sm text-soft aria-pressed:border-mint aria-pressed:font-semibold aria-pressed:text-ink">
               {s.label}
             </button>
           ))}
-        </div>
+        </div>}
 
         <section aria-label={`Waits at ${clinic.name} by stage, day and hour`} aria-busy={board.loading}
           className={`mt-4 flex flex-1 flex-col transition-opacity md:mt-5 ${board.loading && board.data ? "opacity-60" : ""}`}>
@@ -112,6 +115,13 @@ function Workspace({ meta }: { meta: Meta }) {
               onAction={() => (missing ? change({ department: "", open: null }) : setView({ ...defaultView(meta), clinic: view.clinic }))}>
               {missing ? `It runs ${clinic.departments.join(", ")}.` : "Try a longer period or both booking types."}
             </Notice>
+          ) : view.board === "arrival" ? (
+            <div key={board.data.clinic_id} className="grid flex-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <StageGrid meta={meta} stage={board.data.overall} measure={view.measure} hiddenOnPhone={false}
+                open={view.open?.stage === "arrival" ? view.open : null}
+                onOpen={(slot) => { setListOpen(false); change({ open: { stage: "arrival", ...slot } }); }} />
+              <ArrivalSummary overall={board.data.overall} />
+            </div>
           ) : (
             <div key={board.data.clinic_id} className="grid flex-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
               {board.data.stages.map((stage) => (

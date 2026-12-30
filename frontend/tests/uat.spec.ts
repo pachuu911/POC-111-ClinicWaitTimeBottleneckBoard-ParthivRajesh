@@ -154,7 +154,7 @@ test("U13 About shows the developer signature and data notes", async ({ page }) 
   await openBoard(page);
   await page.getByRole("button", { name: "About this board" }).click();
   const about = page.getByRole("dialog");
-  for (const text of ["Parthiv Rajesh", "POC-111", "@pachuu911", "Batch 7 Interns", "Phase 1, version 1.0.0", "90 were set aside"]) {
+  for (const text of ["Parthiv Rajesh", "POC-111", "@pachuu911", "Batch 7 Interns", "Phase 1, version 1.1.0", "102 were set aside", "12 seen before check-in", "fictional UAE clinic network"]) {
     await expect(about).toContainText(text);
   }
   await page.keyboard.press("Escape");
@@ -203,4 +203,20 @@ test("U16 automated accessibility scan finds no WCAG A or AA failures", async ({
   expect(await scan()).toEqual([]);
   await page.getByRole("button", { name: "About this board" }).click();
   expect(await scan()).toEqual([]);
+});
+
+test("U17 shows the catalog KPI: median and 90th-percentile check-in to consultation", async ({ page }) => {
+  await openBoard(page, "?clinic=AIR");
+  await expect(page.getByText("SYNTHETIC DATA")).toBeVisible();
+  await expect(page.getByText(/median 27 min, 90th percentile 55 min/)).toBeVisible();
+  await expect(page.getByText(/102 records excluded across all clinics, 12 for a negative wait/)).toBeVisible();
+  await page.getByRole("button", { name: "Check-in to doctor" }).click();
+  await expect(page.getByRole("grid")).toHaveCount(1);
+  await expect(page.getByRole("img", { name: /Visits by wait/ })).toBeVisible();
+  await slot(page, "arrival", 0, 10).click();
+  await expect(panel(page)).toContainText("Waiting for vitals adds 26 min here");
+  await page.getByLabel("Department", { exact: true }).selectOption({ label: "Paediatrics" });
+  await expect(page.getByText(/median 27 min, 90th percentile 55 min/)).toHaveCount(0);
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
 });

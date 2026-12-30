@@ -11,11 +11,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import FIXTURES, STAGES
+from .config import FIXTURES, KPI, STAGES
 
 APPOINTMENT_COLUMNS = {
     "appointment_id", "clinic_id", "department", "doctor_id",
     "booking_type", "visit_type", "scheduled_at", "status",
+}
+# SYN01 field names, and what the code calls them.
+SYN01_NAMES = {
+    "facility_id": "clinic_id", "facility_name": "clinic_name", "service": "department",
+    "slot_start": "scheduled_at", "check_in_at": "arrived_at", "consultation_start_at": "consult_started_at",
+    "consultation_end_at": "consult_ended_at", "end_at": "checkout_ended_at",
 }
 TIME_COLUMNS = [
     "arrived_at", "registration_started_at", "registration_ended_at", "vitals_started_at",
@@ -39,7 +45,7 @@ class Dataset:
 def _read(path: Path, required: set[str], dates: list[str]) -> pd.DataFrame:
     if not path.exists():
         raise FixtureError(f"{path.name} is missing. Run: python data/generate_fixture.py")
-    df = pd.read_csv(path, dtype=str)
+    df = pd.read_csv(path, dtype=str).rename(columns=SYN01_NAMES)
     missing = required - set(df.columns)
     if missing:
         raise FixtureError(f"{path.name} is missing columns: {', '.join(sorted(missing))}")
@@ -67,12 +73,16 @@ def validate(cons: pd.DataFrame, appts: pd.DataFrame) -> tuple[pd.DataFrame, dic
     values = cons[TIME_COLUMNS]
     out_of_order = (values.diff(axis=1).iloc[:, 1:] < pd.Timedelta(0)).any(axis=1) & ~missing
 
+    negative = cons["consult_started_at"] < cons["arrived_at"]
+    out_of_order |= negative
+
     good = cons[~missing & ~out_of_order].copy()
     excluded = {
         "duplicate_rows": int(duplicate.sum()),
         "unknown_appointment": int(unknown.sum()),
         "missing_timestamp": int(missing.sum()),
-        "timestamps_out_of_order": int(out_of_order.sum()),
+        "negative_wait": int((negative & ~missing).sum()),
+        "timestamps_out_of_order": int((out_of_order & ~negative & ~missing).sum()),
     }
     return good, {
         "rows_read": rows_read,
@@ -114,6 +124,14 @@ def build_waits(visits: pd.DataFrame) -> pd.DataFrame:
         df["wait_min"] = ((df["started_at"] - df["queue_from"]).dt.total_seconds() / 60).clip(lower=0)
         df["service_min"] = (df["ended_at"] - df["started_at"]).dt.total_seconds() / 60
         frames.append(df)
+    seen = visits[visits["consult_started_at"].notna()]
+    whole = seen[keep].copy()
+    whole["stage"] = KPI
+    whole["queue_from"] = whole["ready_at"] = seen["arrived_at"]
+    whole["started_at"], whole["ended_at"] = seen["consult_started_at"], seen["consult_ended_at"]
+    whole["wait_min"] = (whole["started_at"] - whole["queue_from"]).dt.total_seconds() / 60
+    whole["service_min"] = (whole["ended_at"] - whole["started_at"]).dt.total_seconds() / 60
+    frames.append(whole)
     waits = pd.concat(frames, ignore_index=True)
     waits["date"] = waits["queue_from"].dt.normalize()
     waits["weekday"] = waits["queue_from"].dt.day_of_week

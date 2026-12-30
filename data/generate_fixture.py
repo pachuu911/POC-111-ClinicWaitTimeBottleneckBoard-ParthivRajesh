@@ -249,6 +249,18 @@ def add_defects(rng, cons):
     cons.extend(list(cons[i]) for i in picks[75:])  # exported twice
 
 
+def add_negative_waits(cons, count=12):
+    """Check-in typed in after the doctor had started, so check-in to consultation is negative."""
+    rng = random.Random(SEED + 1)
+    seen = {}
+    for r in cons:
+        seen[r[0]] = seen.get(r[0], 0) + 1
+    clean = [r for r in cons if seen[r[0]] == 1 and all(r) and r[2:] == sorted(r[2:])]
+    for r in rng.sample(clean, count):
+        late = datetime.strptime(r[7], "%Y-%m-%d %H:%M:%S") + timedelta(minutes=rng.randint(5, 30))
+        r[2] = late.strftime("%Y-%m-%d %H:%M:%S")
+
+
 def main() -> None:
     rng = random.Random(SEED)
     counter = [0]
@@ -262,6 +274,7 @@ def main() -> None:
                 cons += c
         day += timedelta(days=1)
     add_defects(rng, cons)
+    add_negative_waits(cons)
 
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -271,16 +284,17 @@ def main() -> None:
             w.writerow(header)
             w.writerows(rows)
 
-    write("clinics.csv", ["clinic_id", "clinic_name"], CLINICS.items())
-    write("appointments.csv", ["appointment_id", "clinic_id", "department", "doctor_id", "booking_type",
-                               "visit_type", "scheduled_at", "status"], appts)
-    write("consultations.csv", ["consultation_id", "appointment_id", "arrived_at", "registration_started_at",
+    write("clinics.csv", ["facility_id", "facility_name"], CLINICS.items())
+    write("appointments.csv", ["appointment_id", "facility_id", "service", "doctor_id", "booking_type",
+                               "visit_type", "slot_start", "status"], appts)
+    write("consultations.csv", ["consultation_id", "appointment_id", "check_in_at", "registration_started_at",
                                 "registration_ended_at", "vitals_started_at", "vitals_ended_at",
-                                "consult_started_at", "consult_ended_at", "checkout_started_at",
-                                "checkout_ended_at"], cons)
+                                "consultation_start_at", "consultation_end_at", "checkout_started_at",
+                                "end_at"], cons)
     (OUT / "fixture_truth.json").write_text(json.dumps(
         {"seed": SEED, "planted_bottlenecks": TRUTH,
-         "planted_defects": {"missing_consult_end": 45, "vitals_out_of_order": 30, "duplicate_rows": 15}},
+         "planted_defects": {"missing_consult_end": 45, "vitals_out_of_order": 30, "duplicate_rows": 15,
+                             "negative_wait": 12}},
         indent=2) + "\n", encoding="utf-8")
     print(f"{len(appts)} appointments, {len(cons)} consultation rows written to {OUT}")
 

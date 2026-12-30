@@ -12,6 +12,7 @@ def test_every_planted_defect_is_set_aside(ds, truth):
     assert ds.quality["excluded_by_reason"] == {
         "duplicate_rows": planted["duplicate_rows"],
         "unknown_appointment": 0,
+        "negative_wait": planted["negative_wait"],
         "missing_timestamp": planted["missing_consult_end"],
         "timestamps_out_of_order": planted["vitals_out_of_order"],
     }

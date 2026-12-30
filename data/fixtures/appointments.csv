@@ -1,4 +1,4 @@
-appointment_id,clinic_id,department,doctor_id,booking_type,visit_type,scheduled_at,status
+appointment_id,facility_id,service,doctor_id,booking_type,visit_type,slot_start,status
 APT-000001,AIR,Family Medicine,AIR-FM-AM1,scheduled,follow_up,2026-11-02 08:20:00,completed
 APT-000002,AIR,Family Medicine,AIR-FM-AM1,scheduled,follow_up,2026-11-02 08:40:00,completed
 APT-000003,AIR,Family Medicine,AIR-FM-AM1,scheduled,follow_up,2026-11-02 09:00:00,completed

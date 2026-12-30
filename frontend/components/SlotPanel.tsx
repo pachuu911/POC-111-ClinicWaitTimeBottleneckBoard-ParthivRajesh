@@ -3,7 +3,7 @@
 import type { SlotDetail } from "@/lib/types";
 import { WAITING_FOR, clock, minutes, percent, shortDate } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
-import { ByWeek, Distribution, Replay } from "./Charts";
+import { ByWeek, Distribution, Parts, Replay } from "./Charts";
 import { Panel } from "./Panel";
 import { Notice } from "./States";
 
@@ -48,7 +48,9 @@ function Detail({ d, hidden, onDepartment }: { d: SlotDetail; hidden: string[]; 
         </div>
       )}
 
-      {d.cause ? (
+      {d.parts ? (
+        <Section title={partsTitle(d.parts)}><Parts parts={d.parts} /></Section>
+      ) : d.cause ? (
         <Section title={`Likely cause: ${lowerFirst(d.cause.title)}`}>
           {d.block && <p className="text-soft">Judged on the whole problem, {d.block.days} from {d.block.hours}.</p>}
           <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-soft">{d.cause.evidence.map((e) => <li key={e}>{e}</li>)}</ul>
@@ -99,6 +101,14 @@ function Detail({ d, hidden, onDepartment }: { d: SlotDetail; hidden: string[]; 
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="mt-7"><h3 className="mb-2 text-lg leading-snug font-semibold">{title}</h3>{children}</section>;
+}
+
+/** Name the part that grew the most compared with other times, or the longest wait if none did. */
+function partsTitle(parts: NonNullable<SlotDetail["parts"]>) {
+  const waits = parts.filter((p) => p.waiting);
+  const grew = [...waits].sort((a, b) => b.here - (b.usual ?? 0) - (a.here - (a.usual ?? 0)))[0];
+  if (grew.usual !== null && grew.here - grew.usual >= 3) return `${grew.label} adds ${minutes(grew.here - grew.usual)} here`;
+  return `Longest part: ${lowerFirst([...parts].sort((a, b) => b.here - a.here)[0].label)}`;
 }
 
 const lowerFirst = (s: string) => s[0].toLowerCase() + s.slice(1);

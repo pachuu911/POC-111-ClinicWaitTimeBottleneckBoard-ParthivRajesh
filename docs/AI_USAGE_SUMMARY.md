@@ -25,6 +25,7 @@ Checking found these faults, which were then fixed:
 | One recurring late start was listed as two separate problems | Reading the ranked output |
 | A suggested action did not match what its replay tested | Reading the ranked output |
 | Filter names included their options for screen readers | Browser test U04 |
+| The catalog KPI, check-in to consultation, was missing from version 1.0.0 | Comparing the app with the catalog |
 | Target values spilled out of their box | Looking at the screen |
 
 ## Parthiv's own review

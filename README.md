@@ -10,6 +10,7 @@ A full-screen board that shows a clinic supervisor where and when patients wait 
 
 ## What it does
 
+- **Main measure.** Median and 90th-percentile wait from check-in to consultation, with its own hourly heatmap and distribution.
 - **Board.** The four stages of a visit (registration, vitals, doctor, checkout) are shown side by side as week calendars. A slot turns warm when at least half its patients wait past the target.
 - **Headline.** One sentence names the worst delay at the chosen clinic.
 - **Panel.** Clicking a slot slides in its spread of waits, how often it happens, the likely cause with evidence, and the visits behind it.

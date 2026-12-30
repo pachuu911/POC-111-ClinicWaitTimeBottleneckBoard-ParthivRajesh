@@ -33,7 +33,12 @@ STAGES = {
 
 # Default waiting targets in minutes. These are planning assumptions for the demo,
 # not an official benchmark. The user can change them on the board.
-DEFAULT_TARGETS = {"registration": 5, "vitals": 10, "doctor": 15, "checkout": 10}
+# The headline measure: check-in to the start of the consultation. It spans several
+# stages, so it is reported beside them and never ranked against them.
+KPI = "arrival"
+KPI_LABEL = "Check-in to doctor"
+
+DEFAULT_TARGETS = {KPI: 30, "registration": 5, "vitals": 10, "doctor": 15, "checkout": 10}
 TARGET_RANGE = (1, 60)
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]

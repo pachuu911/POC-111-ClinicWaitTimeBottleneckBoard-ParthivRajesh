@@ -11,11 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .board import Filters, clinic_board, ranked_delays
-from .config import ALLOWED_ORIGINS, DEFAULT_TARGETS, HOURS, MIN_VISITS_PER_SLOT, STAGES, TARGET_RANGE, WEEKDAYS
+from .config import ALLOWED_ORIGINS, DEFAULT_TARGETS, HOURS, KPI, KPI_LABEL, MIN_VISITS_PER_SLOT, STAGES, TARGET_RANGE, WEEKDAYS
 from .data_loader import Dataset, FixtureError, load
-from .explain import slot_detail
+from .explain import distribution, slot_detail
 
-StageName = Literal["registration", "vitals", "doctor", "checkout"]
+StageName = Literal["arrival", "registration", "vitals", "doctor", "checkout"]
 
 
 @asynccontextmanager
@@ -58,12 +58,13 @@ Minutes = Annotated[int, Query(ge=TARGET_RANGE[0], le=TARGET_RANGE[1])]
 
 
 def targets(
+    target_arrival: Minutes = DEFAULT_TARGETS[KPI],
     target_registration: Minutes = DEFAULT_TARGETS["registration"],
     target_vitals: Minutes = DEFAULT_TARGETS["vitals"],
     target_doctor: Minutes = DEFAULT_TARGETS["doctor"],
     target_checkout: Minutes = DEFAULT_TARGETS["checkout"],
 ) -> dict:
-    return {"registration": target_registration, "vitals": target_vitals,
+    return {KPI: target_arrival, "registration": target_registration, "vitals": target_vitals,
             "doctor": target_doctor, "checkout": target_checkout}
 
 
@@ -94,7 +95,7 @@ def meta(ds: Data):
     departments = ds.appointments.groupby("clinic_id")["department"].unique()
     return {
         "clinics": [{"id": k, "name": v, "departments": sorted(departments[k])} for k, v in ds.clinics.items()],
-        "stages": [{"id": k, "label": v["label"]} for k, v in STAGES.items()],
+        "stages": [{"id": KPI, "label": KPI_LABEL}] + [{"id": k, "label": v["label"]} for k, v in STAGES.items()],
         "weekdays": WEEKDAYS, "hours": HOURS,
         "first_day": days.min().date().isoformat(), "last_day": days.max().date().isoformat(), "weeks": weeks,
         "default_targets": DEFAULT_TARGETS, "target_range": TARGET_RANGE,
@@ -104,7 +105,10 @@ def meta(ds: Data):
 
 @app.get("/api/board")
 def board(ds: Data, clinic: Clinic, chosen: FilterSet, goal: Targets):
-    return {"clinic_id": clinic, "clinic": ds.clinics[clinic], "stages": clinic_board(ds, clinic, chosen, goal)}
+    overall, *stages = clinic_board(ds, clinic, chosen, goal)
+    rows = chosen.apply(ds.waits[(ds.waits["clinic_id"] == clinic) & (ds.waits["stage"] == KPI)])
+    overall["distribution"] = distribution(rows["wait_min"])
+    return {"clinic_id": clinic, "clinic": ds.clinics[clinic], "overall": overall, "stages": stages}
 
 
 @app.get("/api/delays")

@@ -1,4 +1,5 @@
-export type StageId = "registration" | "vitals" | "doctor" | "checkout";
+/** "arrival" is the headline measure, check-in to the start of the consultation. */
+export type StageId = "arrival" | "registration" | "vitals" | "doctor" | "checkout";
 export type Targets = Record<StageId, number>;
 export type Measure = "median" | "p90";
 
@@ -19,7 +20,7 @@ export interface Meta {
 export interface WaitStats { visits: number; median: number; p90: number; over_target: number }
 export interface Cell extends WaitStats { weekday: number; hour: number; enough: boolean; flagged: boolean }
 export interface Stage { stage: StageId; label: string; target: number; summary: WaitStats | null; cells: Cell[] }
-export interface Board { clinic_id: string; clinic: string; stages: Stage[] }
+export interface Board { clinic_id: string; clinic: string; overall: Stage & { distribution: SlotDetail["distribution"] }; stages: Stage[] }
 
 export interface Slot { weekday: number; hour: number }
 export interface Delay extends WaitStats {
@@ -37,6 +38,7 @@ export interface SlotDetail extends WaitStats {
   distribution: { from: number; to: number | null; visits: number }[];
   by_date: { date: string; visits: number; median: number }[];
   block: { slots: Slot[]; days: string; hours: string } | null;
+  parts: { label: string; waiting: boolean; here: number; usual: number | null }[] | null;
   cause: { key: string; title: string; evidence: string[]; action: string } | null;
   replay: { scenario: string; visits: number; recorded: number; baseline: number; changed: number } | null;
   visits_list: Visit[];

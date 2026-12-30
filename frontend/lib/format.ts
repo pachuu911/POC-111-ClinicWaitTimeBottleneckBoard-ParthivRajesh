@@ -10,5 +10,5 @@ export const shortDate = (iso: string) =>
 
 /** What a patient is waiting for, as it reads inside a sentence. */
 export const WAITING_FOR: Record<StageId, string> = {
-  registration: "at registration", vitals: "for vitals", doctor: "for a doctor", checkout: "at checkout",
+  arrival: "from check-in to doctor", registration: "at registration", vitals: "for vitals", doctor: "for a doctor", checkout: "at checkout",
 };

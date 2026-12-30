@@ -2,7 +2,7 @@
 
 Clinic Wait-Time Bottleneck Board, POC-111, Real Rails Batch 7, Parthiv Rajesh (@pachuu911)
 
-**Status: PENDING.** All automated tests passed on a fresh clone of commit `82d3fd5`. Parthiv still needs to run each case and fill in the last column. Do not record PASS until that and the reviewer's approval are done.
+**Status: PENDING.** All automated tests passed on version 1.1.0. Parthiv still needs to run each case and fill in the last column. Do not record PASS until that and the reviewer's approval are done.
 
 The IDs match the tests in `frontend/tests/uat.spec.ts`. Full output: [test-run.txt](evidence/test-run.txt).
 
@@ -24,6 +24,13 @@ The IDs match the tests in `frontend/tests/uat.spec.ts`. Full output: [test-run.
 | U14 | Use arrow keys on the board, then Enter, then Escape | Focus moves, the panel opens, then focus returns to the slot | Pass | |
 | U15 | Try phone, tablet, laptop and wide screens | Nothing scrolls sideways. A phone shows one stage at a time. | Pass | |
 | U16 | Run an automated accessibility scan | No WCAG A or AA failures | Pass | |
+| U17 | At Airport Road, click Check-in to doctor, then Mon 10:00 | Median 27 min and 90th percentile 55 min. 102 records excluded, 12 for a negative wait. One hourly heatmap and a distribution. The panel says waiting for vitals adds 26 min. | Pass | |
+
+## Catalog acceptance check
+
+> A visit checked in at 09:10 and seen at 09:40 contributes 30 minutes. Exclude negative intervals and show exclusion count.
+
+Both parts are tested in `backend/tests/test_kpi.py`. The exclusion count is always visible above the board (U17).
 
 U11 is automated by faking the failed request. The API was also switched off separately, and the web app answered with the same message.
 

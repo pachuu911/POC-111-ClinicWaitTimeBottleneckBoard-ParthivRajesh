@@ -3,7 +3,7 @@ export const PROJECT = {
   programme: "Infocreon Internship",
   name: "Clinic Wait-Time Bottleneck Board",
   id: "POC-111",
-  release: "Phase 1, version 1.0.0",
+  release: "Phase 1, version 1.1.0",
   developer: "Parthiv Rajesh",
   github: "pachuu911",
   batch: "Batch 7 Interns",

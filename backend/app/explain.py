@@ -9,7 +9,7 @@ from __future__ import annotations
 import pandas as pd
 
 from .board import Filters, connected_blocks, describe_block, in_slots, slot_table, wait_stats
-from .config import MIN_VISITS_PER_SLOT, STAGES, WEEKDAYS
+from .config import KPI, KPI_LABEL, MIN_VISITS_PER_SLOT, STAGES, WEEKDAYS
 from .data_loader import Dataset
 from .replay import replay_doctor_lists, replay_shared_stage
 
@@ -155,10 +155,33 @@ def distribution(waits: pd.Series) -> list[dict]:
     return bins
 
 
+PARTS = [
+    ("Waiting for registration", "arrived_at", "registration_started_at", True),
+    ("Registration", "registration_started_at", "registration_ended_at", False),
+    ("Waiting for vitals", "registration_ended_at", "vitals_started_at", True),
+    ("Vitals", "vitals_started_at", "vitals_ended_at", False),
+    ("Waiting for the doctor", "vitals_ended_at", "consult_started_at", True),
+]
+
+
+def time_parts(ds: Dataset, here: pd.DataFrame, others: pd.DataFrame) -> list[dict]:
+    """Average minutes in each part of check-in to doctor. The parts add up to the average wait."""
+    visits = ds.visits.set_index("appointment_id")
+    parts = []
+    for label, start, end, waiting in PARTS:
+        minutes = (visits[end] - visits[start]).dt.total_seconds() / 60
+        parts.append({
+            "label": label, "waiting": waiting,
+            "here": round(float(minutes.loc[here["appointment_id"]].mean()), 1),
+            "usual": round(float(minutes.loc[others["appointment_id"]].mean()), 1) if len(others) else None,
+        })
+    return parts
+
+
 def slot_detail(ds: Dataset, clinic: str, stage: str, weekday: int, hour: int,
                 filters: Filters, targets: dict) -> dict | None:
     """Everything the side panel shows for one slot. None if nobody was in the queue then."""
-    target, info = targets[stage], STAGES[stage]
+    target, info = targets[stage], STAGES.get(stage, {"label": KPI_LABEL})
     # Queues are shared across departments, so staffing is judged on everyone in the queue.
     # The department filter only separates doctors, who each have their own list.
     in_stage = ds.waits[(ds.waits["clinic_id"] == clinic) & (ds.waits["stage"] == stage)]
@@ -174,7 +197,7 @@ def slot_detail(ds: Dataset, clinic: str, stage: str, weekday: int, hour: int,
     block = next((b for b in connected_blocks(flagged) if (weekday, hour) in b), None)
 
     cause = replay = None
-    if block:
+    if block and stage != KPI:
         block_rows = queue[in_slots(queue, block)]
         cause, replay = (_doctor_cause(queue, block_rows, block) if stage == "doctor"
                          else _shared_cause(queue, block_rows, block, info))
@@ -197,6 +220,7 @@ def slot_detail(ds: Dataset, clinic: str, stage: str, weekday: int, hour: int,
             {"date": d.date().isoformat(), "visits": int(n), "median": round(float(m), 1)}
             for d, n, m in weekly.itertuples(index=False)],
         "block": describe_block(block) if block else None,
+        "parts": time_parts(ds, here, shown.drop(here.index)) if stage == KPI else None,
         "cause": cause, "replay": replay,
         "visits_list": [
             {"appointment_id": r.appointment_id, "date": r.date.date().isoformat(), "department": r.department,

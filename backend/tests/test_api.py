@@ -56,6 +56,8 @@ def test_bad_requests_are_refused(client, path, params, status):
 def test_a_missing_fixture_is_reported_and_does_not_crash_the_server(monkeypatch):
     def fail():
         raise FixtureError("consultations.csv is missing.")
+    # Starting the app again replaces its shared data, so put the original back afterwards.
+    monkeypatch.setattr(main.app, "state", type(main.app.state)())
     monkeypatch.setattr(main, "load", fail)
     with TestClient(main.app) as c:
         assert c.get("/api/health").status_code == 503

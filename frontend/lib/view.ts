@@ -7,12 +7,13 @@ export interface View {
   department: string;
   booking: string;
   measure: Measure;
+  board: "stages" | "arrival";
   targets: Targets;
   open: { stage: StageId; weekday: number; hour: number } | null;
 }
 
 export const defaultView = (meta: Meta): View => ({
-  clinic: meta.clinics[0].id, period: "all", department: "", booking: "", measure: "median",
+  clinic: meta.clinics[0].id, period: "all", department: "", booking: "", measure: "median", board: "stages",
   targets: meta.default_targets, open: null,
 });
 
@@ -28,6 +29,7 @@ export function readView(meta: Meta, search: string): View {
   view.department = pick("department", meta.clinics.flatMap((c) => c.departments), "");
   view.booking = pick("booking", ["scheduled", "walk_in"], "");
   view.measure = pick("measure", ["p90"], "median") as Measure;
+  view.board = pick("board", ["arrival"], "stages") as View["board"];
   view.targets = { ...meta.default_targets };
   for (const { id } of meta.stages) {
     const value = Number(q.get(`target_${id}`));
@@ -35,6 +37,7 @@ export function readView(meta: Meta, search: string): View {
   }
   const [stage, weekday, hour] = (q.get("slot") ?? "").split("-");
   if (meta.stages.some((s) => s.id === stage) && meta.weekdays[Number(weekday)] && meta.hours.includes(Number(hour))) {
+    view.board = stage === "arrival" ? "arrival" : "stages";
     view.open = { stage: stage as StageId, weekday: Number(weekday), hour: Number(hour) };
   }
   return view;
@@ -46,6 +49,7 @@ export function writeView(meta: Meta, view: View): string {
   if (view.department) q.set("department", view.department);
   if (view.booking) q.set("booking", view.booking);
   if (view.measure !== "median") q.set("measure", view.measure);
+  if (view.board !== "stages") q.set("board", view.board);
   for (const { id } of meta.stages) if (view.targets[id] !== meta.default_targets[id]) q.set(`target_${id}`, String(view.targets[id]));
   if (view.open) q.set("slot", `${view.open.stage}-${view.open.weekday}-${view.open.hour}`);
   return `?${q}`;

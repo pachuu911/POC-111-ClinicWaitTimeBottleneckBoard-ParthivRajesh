@@ -11,6 +11,7 @@ export function Header({ meta, clinic, onClinic }: { meta: Meta; clinic: string;
     <header className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 md:px-8">
       <p className="mr-auto max-w-[80%] text-[0.9375rem] leading-snug">
         {PROJECT.programme} — <span className="font-semibold">{PROJECT.name}</span>
+        <span className="mt-0.5 block w-fit text-xs text-soft">SYNTHETIC DATA</span>
       </p>
       <nav aria-label="Clinic" className="order-3 -mx-3 flex w-[calc(100%+1.5rem)] overflow-x-auto lg:order-none lg:mx-0 lg:w-auto">
         {meta.clinics.map((c) => (

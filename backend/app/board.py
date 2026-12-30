@@ -7,7 +7,7 @@ from datetime import date
 
 import pandas as pd
 
-from .config import MIN_VISITS_PER_SLOT, STAGES, WEEKDAYS
+from .config import KPI, KPI_LABEL, MIN_VISITS_PER_SLOT, STAGES, WEEKDAYS
 from .data_loader import Dataset
 
 
@@ -55,10 +55,10 @@ def slot_table(df: pd.DataFrame, target: float) -> pd.DataFrame:
 
 
 def clinic_board(ds: Dataset, clinic: str, filters: Filters, targets: dict) -> list[dict]:
-    """The four stages of one clinic, each with its weekly grid."""
+    """Check-in to doctor, then the four stages, each with its weekly grid."""
     df = filters.apply(ds.waits[ds.waits["clinic_id"] == clinic])
     stages = []
-    for stage, info in STAGES.items():
+    for stage, label in [(KPI, KPI_LABEL), *((k, v["label"]) for k, v in STAGES.items())]:
         rows = df[df["stage"] == stage]
         cells = []
         if len(rows):
@@ -70,7 +70,7 @@ def clinic_board(ds: Dataset, clinic: str, filters: Filters, targets: dict) -> l
                     "enough": bool(r.enough), "flagged": bool(r.flagged),
                 })
         stages.append({
-            "stage": stage, "label": info["label"], "target": targets[stage],
+            "stage": stage, "label": label, "target": targets[stage],
             "summary": wait_stats(rows["wait_min"], targets[stage]) if len(rows) else None,
             "cells": cells,
         })
@@ -127,6 +127,7 @@ def describe_block(slots: list[tuple[int, int]]) -> dict:
 
 def groups(df: pd.DataFrame):
     """Shared stages are one queue per clinic. Doctors are one queue per department."""
+    df = df[df["stage"] != KPI]
     for (clinic, stage), g in df[df["stage"] != "doctor"].groupby(["clinic_id", "stage"], sort=True):
         yield clinic, stage, None, g
     for (clinic, dept), g in df[df["stage"] == "doctor"].groupby(["clinic_id", "department"], sort=True):

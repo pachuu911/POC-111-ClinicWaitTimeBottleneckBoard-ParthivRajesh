@@ -44,6 +44,8 @@ await shot("09-error-state", "", DESKTOP, {
 });
 await shot("10-phone-board", "?clinic=OLD", PHONE);
 await shot("11-phone-panel", "?clinic=OLD&slot=checkout-0-19", PHONE);
+await shot("13-check-in-to-doctor", "?clinic=AIR&board=arrival");
+await shot("14-check-in-to-doctor-panel", "?clinic=AIR&slot=arrival-0-10");
 await shot("12-tablet", "?clinic=OLD", { width: 820, height: 1180 });
 
 // The demo: a caption bar and a visible pointer are added to the recording only.
@@ -88,6 +90,9 @@ cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: DESKTOP.width, maxHeight: DESKTOP.height });
 await say("Four stages of a clinic visit, each shown as a week. Warm slots are past their waiting target.", 4200);
 await say("At Airport Road, half of patients wait over 19 minutes for vitals.");
+await click(page.getByRole("button", { name: "Check-in to doctor" }));
+await say("The main measure: median and 90th-percentile wait from check-in to consultation, by hour.", 4200);
+await click(page.getByRole("button", { name: "By stage" }));
 await click(page.getByRole("button", { name: "See why" }));
 await say("The panel names the likely cause and the evidence for it.", 3800);
 await say("It also replays the same patients with a second station open: 19 minutes becomes 2.", 4200);
@@ -105,7 +110,7 @@ await click(clinic("University"));
 await page.getByLabel("Show", { exact: true }).selectOption({ label: "Slowest 1 in 10" });
 await say("Filters change every number together. This view shows the slowest 1 in 10 patients.", 3600);
 await click(page.getByRole("button", { name: "Change targets" }));
-await page.getByRole("slider", { name: "Doctor" }).fill("30");
+await page.getByRole("slider", { name: "Doctor", exact: true }).fill("30");
 await say("Targets are yours to set. The board recolours as they change.", 3400);
 await page.keyboard.press("Escape");
 await click(page.getByRole("button", { name: "About this board" }));

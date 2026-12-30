@@ -76,6 +76,7 @@
   "planted_defects": {
     "missing_consult_end": 45,
     "vitals_out_of_order": 30,
-    "duplicate_rows": 15
+    "duplicate_rows": 15,
+    "negative_wait": 12
   }
 }
