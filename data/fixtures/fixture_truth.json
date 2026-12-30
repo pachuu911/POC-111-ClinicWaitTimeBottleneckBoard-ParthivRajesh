@@ -1,0 +1,81 @@
+{
+  "seed": 111,
+  "planted_bottlenecks": [
+    {
+      "id": "T1",
+      "clinic_id": "AIR",
+      "stage": "vitals",
+      "department": null,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hours": [
+        9,
+        10,
+        11
+      ],
+      "cause": "fewer_stations",
+      "note": "One vitals station open instead of two, 09:00-12:00 every day."
+    },
+    {
+      "id": "T2",
+      "clinic_id": "HAR",
+      "stage": "doctor",
+      "department": "Orthopaedics",
+      "weekdays": [
+        0,
+        2
+      ],
+      "hours": [
+        8,
+        9
+      ],
+      "cause": "late_start",
+      "note": "Morning orthopaedics list starts 35-50 minutes late on Monday and Wednesday."
+    },
+    {
+      "id": "T3",
+      "clinic_id": "OLD",
+      "stage": "checkout",
+      "department": null,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "hours": [
+        17,
+        18,
+        19
+      ],
+      "cause": "fewer_stations",
+      "note": "One checkout desk open instead of two, from 17:00 Monday to Thursday."
+    },
+    {
+      "id": "T4",
+      "clinic_id": "UNI",
+      "stage": "registration",
+      "department": null,
+      "weekdays": [
+        5
+      ],
+      "hours": [
+        9,
+        10
+      ],
+      "cause": "demand_surge",
+      "note": "Walk-in surge on Saturday mornings."
+    }
+  ],
+  "planted_defects": {
+    "missing_consult_end": 45,
+    "vitals_out_of_order": 30,
+    "duplicate_rows": 15
+  }
+}
