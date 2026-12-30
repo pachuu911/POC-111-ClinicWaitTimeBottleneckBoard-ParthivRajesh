@@ -36,15 +36,15 @@ CLINICS = {
 }
 # department -> (doctors per session, median consultation minutes)
 BASE_DEPARTMENTS = {
-    "Family Medicine": (2, 11.0),
-    "Paediatrics": (1, 11.0),
-    "Orthopaedics": (1, 12.5),
+    "Family Medicine": (2, 15.0),
+    "Paediatrics": (1, 14.0),
+    "Orthopaedics": (1, 16.0),
 }
 EXTRA_DEPARTMENT = {
-    "AIR": ("Dermatology", 1, 10.5),
-    "HAR": ("Cardiology", 1, 13.0),
-    "OLD": ("Cardiology", 1, 13.0),
-    "UNI": ("Dermatology", 1, 10.5),
+    "AIR": ("Dermatology", 1, 13.5),
+    "HAR": ("Cardiology", 1, 16.5),
+    "OLD": ("Cardiology", 1, 16.5),
+    "UNI": ("Dermatology", 1, 13.5),
 }
 DEPT_CODE = {
     "Family Medicine": "FM",
@@ -99,7 +99,11 @@ def stations(clinic: str, stage: str, weekday: int, hour: int) -> int:
 
 
 def run_shared_stage(ready, service, clinic, stage, weekday):
-    """First-come-first-served queue. Times are minutes after midnight."""
+    """First-come-first-served queue. Times are minutes after midnight.
+
+    `ready` already includes the short gap for calling a patient over, so an idle
+    station still shows a small wait, as a real one would.
+    """
     free = [0.0, 0.0]
     started = {}
     for pid in sorted(ready, key=lambda p: (ready[p], p)):
@@ -165,7 +169,7 @@ def simulate_day(rng, clinic, day, counter):
                     r = rng.random()
                     status = "cancelled" if r < 0.04 else "no_show" if r < 0.12 else "attended"
                     visits.append(dict(common, booking="scheduled", scheduled=slot, status=status,
-                                       arrive=slot - 14 + rng.gauss(0, 7), median=median_consult))
+                                       arrive=slot - 12 + rng.gauss(0, 8), median=median_consult))
                 walk_rate = 0.45 if dept in ("Family Medicine", "Paediatrics") else 0.12
                 for hour in range(h0, h1 - 1):
                     if rng.random() < walk_rate:
@@ -173,11 +177,11 @@ def simulate_day(rng, clinic, day, counter):
                                            arrive=hour * 60 + rng.uniform(0, 60), median=median_consult))
     if clinic == "UNI" and weekday == 5:  # planted Saturday surge
         docs = [v for v in visits if v["dept"] in ("Family Medicine", "Paediatrics") and "-AM" in v["doctor"]]
-        for _ in range(rng.randint(40, 48)):
+        for _ in range(rng.randint(24, 30)):
             base = rng.choice(docs)
             visits.append(dict(dept=base["dept"], doctor=base["doctor"], session_start=base["session_start"],
                                booking="walk_in", scheduled=None, status="attended",
-                               arrive=rng.triangular(9 * 60, 11 * 60, 9.6 * 60), median=5.0))
+                               arrive=rng.triangular(9 * 60, 11 * 60, 9.6 * 60), median=8.0))
 
     for v in visits:
         counter[0] += 1
@@ -186,13 +190,17 @@ def simulate_day(rng, clinic, day, counter):
 
     present = {v["id"]: v for v in visits if v["status"] == "attended"}
     arrive = {k: max(7.6 * 60, v["arrive"]) for k, v in present.items()}
-    reg_len = {k: lognormal(rng, 3.4 if v["visit_type"] == "new" else 1.9, 0.35) for k, v in present.items()}
-    vit_len = {k: lognormal(rng, 4.3, 0.28) for k in present}
-    out_len = {k: lognormal(rng, 4.2, 0.4) for k in present}
+    reg_len = {k: lognormal(rng, 6.4 if v["visit_type"] == "new" else 4.2, 0.4) for k, v in present.items()}
+    vit_len = {k: lognormal(rng, 5.4, 0.35) for k in present}
+    out_len = {k: lognormal(rng, 5.1, 0.45) for k in present}
 
-    reg = run_shared_stage(arrive, reg_len, clinic, "registration", weekday)
+    # Gap between being ready and being called over, even when a station is free.
+    call = {k: [rng.expovariate(1 / m) for m in (1.2, 2.0, 3.5, 2.0)] for k in present}
+    called = lambda times, i: {k: t + call[k][i] for k, t in times.items()}
+
+    reg = run_shared_stage(called(arrive, 0), reg_len, clinic, "registration", weekday)
     reg_end = {k: reg[k] + reg_len[k] for k in reg}
-    vit = run_shared_stage(reg_end, vit_len, clinic, "vitals", weekday)
+    vit = run_shared_stage(called(reg_end, 1), vit_len, clinic, "vitals", weekday)
     vit_end = {k: vit[k] + vit_len[k] for k in vit}
 
     seen, left = {}, set()
@@ -204,15 +212,15 @@ def simulate_day(rng, clinic, day, counter):
         lst = []
         for k in ids:
             v = present[k]
-            consult[k] = min(45.0, lognormal(rng, v["median"], 0.32))
-            lst.append(dict(id=k, ready=vit_end[k], consult=consult[k], turnover=rng.uniform(0.5, 2.0),
+            consult[k] = min(50.0, lognormal(rng, v["median"], 0.38))
+            lst.append(dict(id=k, ready=vit_end[k] + call[k][2], consult=consult[k], turnover=rng.uniform(0.5, 2.0),
                             key=v["scheduled"] if v["scheduled"] is not None else arrive[k] + 20,
-                            patience=lognormal(rng, 85, 0.35)))
+                            patience=lognormal(rng, 75, 0.35)))
         s, l = run_doctor(lst, present[ids[0]]["session_start"])
         seen.update(s)
         left |= l
     con_end = {k: seen[k] + consult[k] for k in seen}
-    out = run_shared_stage(con_end, {k: out_len[k] for k in seen}, clinic, "checkout", weekday)
+    out = run_shared_stage(called(con_end, 3), {k: out_len[k] for k in seen}, clinic, "checkout", weekday)
 
     midnight = datetime.combine(day, datetime.min.time())
     ts = lambda m: "" if m is None else (midnight + timedelta(seconds=round(m * 60))).strftime("%Y-%m-%d %H:%M:%S")
