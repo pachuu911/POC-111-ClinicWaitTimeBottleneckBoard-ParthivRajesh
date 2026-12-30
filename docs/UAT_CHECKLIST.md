@@ -2,7 +2,7 @@
 
 Clinic Wait-Time Bottleneck Board, POC-111, Real Rails Batch 7, Parthiv Rajesh (@pachuu911)
 
-**Status: PENDING.** All automated tests passed on a fresh clone of commit `9bb4d07`. Parthiv still needs to run each case and fill in the last column. Do not record PASS until that and the reviewer's approval are done.
+**Status: PENDING.** All automated tests passed on a fresh clone of commit `82d3fd5`. Parthiv still needs to run each case and fill in the last column. Do not record PASS until that and the reviewer's approval are done.
 
 The IDs match the tests in `frontend/tests/uat.spec.ts`. Full output: [test-run.txt](evidence/test-run.txt).
 

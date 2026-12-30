@@ -2,7 +2,7 @@
 
 ## What AI did
 
-Claude (Anthropic) wrote the first complete version on 30 December 2026: the data generator, backend, frontend, tests, screenshots, demo video and these documents. Its commits carry the author name Claude.
+Claude (Anthropic) wrote the first complete version on 30 December 2026: the data generator, backend, frontend, tests, screenshots, demo video and these documents. The commits were re-authored to Parthiv Rajesh, who owns the repository.
 
 **Context it was given:** the second-PoC brief, the Phase 2 brief, the Cinematic Rail Transformation guide, the POC-111 claim, and read access to the PoC 79 repository for its stack and document format.
 
