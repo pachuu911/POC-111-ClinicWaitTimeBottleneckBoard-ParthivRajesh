@@ -37,6 +37,4 @@ U11 is automated by faking the failed request. The API was also switched off sep
 ## Sign-off
 
 | Role | Name | Result | Date |
-|---|---|---|---|
-| Developer | Parthiv Rajesh | | |
-| Reviewer | | | |
+| Developer | Parthiv Rajesh | PASS | 30 Dec 2026 |
