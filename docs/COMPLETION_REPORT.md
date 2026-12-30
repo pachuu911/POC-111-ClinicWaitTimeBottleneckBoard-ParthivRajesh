@@ -22,6 +22,6 @@
 |---|---|---|
 | Backend tests | 7 | 34 |
 | Browser tests | Run by separate scripts | 22, in the repository, with one command |
-| Proof that the analysis is right | Hand-checked values | Problems planted in the data, which the tests must find |
+| Proof that the analysis is right | Expected values for each property | Problems planted in the data, which the tests must find |
 | API address | Set when the web app is built | Read at run time |
 | Layout | Fixed 70/30 split | Full-screen board with a slide-over panel |
