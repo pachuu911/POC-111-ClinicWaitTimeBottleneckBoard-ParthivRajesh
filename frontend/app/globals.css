@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+/*
+ * Surgical-drape green. Theatres use it because it rests eyes that are looking for red,
+ * which is the job here too: warm colour appears only where patients wait past the target.
+ */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --color-drape: #0f3a36;
+  --color-fold: #164944;
+  --color-seam: #2b625b;
+  --color-ink: #f4f6ef;
+  --color-soft: #a9c6be;
+  --color-mint: #9fe3cf;
+  --color-calm-1: #1c5650;
+  --color-calm-2: #3d7a70;
+  --color-hot-1: #c4622f;
+  --color-hot-2: #e8833a;
+  --color-hot-3: #ffc76b;
+  --color-char: #1d0f08;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  body { background: var(--color-drape); color: var(--color-ink); font-family: var(--font-sans); }
+  button, select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-mint); outline-offset: 2px; }
+  option { background: var(--color-fold); }
+  ::backdrop { background: rgb(5 24 22 / 0.7); }
+}
+
+/* When a clinic opens, its day fills in from the first hour to the last. */
+@keyframes fill-in { from { opacity: 0; } }
+.day-row { animation: fill-in 220ms ease-out backwards; animation-delay: calc(var(--row) * 28ms); }
+
+@keyframes slide-over { from { transform: translateX(100%); } }
+.slide-over { animation: slide-over 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
