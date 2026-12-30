@@ -1,0 +1,63 @@
+Fresh clone of commit 9bb4d07, 30 December 2026, Linux, Google Chrome for Testing 159, Node 22, Python 3.13
+
+Browser tests: npm run test:e2e
+  ✓   1 tests/uat.spec.ts:16:1 › U01 loads with the right branding and a clean console (1.3s)
+  ✓   2 tests/uat.spec.ts:36:3 › U02 Airport Road: headline, cause and replay (1.0s)
+  ✓   3 tests/uat.spec.ts:36:3 › U02 Harbour: headline, cause and replay (1.4s)
+  ✓   4 tests/uat.spec.ts:36:3 › U02 Old Town: headline, cause and replay (1.2s)
+  ✓   5 tests/uat.spec.ts:36:3 › U02 University: headline, cause and replay (1.2s)
+  ✓   6 tests/uat.spec.ts:46:1 › U03 the panel is hidden until a slot is picked, and matches the slot (1.3s)
+  ✓   7 tests/uat.spec.ts:59:1 › U04 every filter changes the board, and Reset restores it (3.0s)
+  ✓   8 tests/uat.spec.ts:73:1 › U05 raising a target clears the slots that now meet it (1.3s)
+  ✓   9 tests/uat.spec.ts:85:1 › U06 a delay hidden by pooling departments is marked and can be isolated (1.7s)
+  ✓  10 tests/uat.spec.ts:97:1 › U07 an empty result explains itself and offers a way out (817ms)
+  ✓  11 tests/uat.spec.ts:105:1 › U08 the full list of delays opens any of them (1.5s)
+  ✓  12 tests/uat.spec.ts:114:1 › U09 a shared address reopens the same view (2.1s)
+  ✓  13 tests/uat.spec.ts:125:1 › U10 the CSV holds every visit in the slot (995ms)
+  ✓  14 tests/uat.spec.ts:135:1 › U11 a failed request shows an error, and Try again recovers (585ms)
+  ✓  15 tests/uat.spec.ts:145:1 › U12 a loading state shows while data is on its way (1.6s)
+  ✓  16 tests/uat.spec.ts:153:1 › U13 About shows the developer signature and data notes (844ms)
+  ✓  17 tests/uat.spec.ts:164:1 › U14 the board works from the keyboard (981ms)
+  ✓  18 tests/uat.spec.ts:178:3 › U15 fits a phone screen (921ms)
+  ✓  19 tests/uat.spec.ts:178:3 › U15 fits a tablet screen (875ms)
+  ✓  20 tests/uat.spec.ts:178:3 › U15 fits a laptop screen (920ms)
+  ✓  21 tests/uat.spec.ts:178:3 › U15 fits a wide screen (878ms)
+  ✓  22 tests/uat.spec.ts:195:1 › U16 automated accessibility scan finds no WCAG A or AA failures (4.9s)
+  22 passed (35.2s)
+
+Backend tests: python -m pytest -v
+tests/test_api.py::test_health_and_meta PASSED
+tests/test_api.py::test_board_returns_the_four_stages_in_patient_order PASSED
+tests/test_api.py::test_board_and_panel_agree_on_the_same_slot PASSED
+tests/test_api.py::test_filters_change_the_numbers PASSED
+tests/test_api.py::test_a_department_the_clinic_does_not_have_gives_empty_stages PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/board-params0-404] PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/board-params1-422] PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/board-params2-422] PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/board-params3-422] PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/slot-params4-422] PASSED
+tests/test_api.py::test_bad_requests_are_refused[/api/slot-params5-422] PASSED
+tests/test_api.py::test_a_missing_fixture_is_reported_and_does_not_crash_the_server PASSED
+tests/test_board.py::test_slot_numbers_match_a_hand_calculation PASSED
+tests/test_board.py::test_a_slot_needs_enough_visits_to_be_flagged PASSED
+tests/test_board.py::test_touching_slots_and_repeat_start_times_become_one_problem PASSED
+tests/test_board.py::test_block_wording PASSED
+tests/test_board.py::test_every_planted_bottleneck_is_the_worst_delay_at_its_clinic PASSED
+tests/test_board.py::test_a_looser_target_never_adds_delays PASSED
+tests/test_data_loader.py::test_every_planted_defect_is_set_aside PASSED
+tests/test_data_loader.py::test_waits_are_never_negative_and_service_always_takes_time PASSED
+tests/test_data_loader.py::test_patients_who_left_have_no_doctor_wait PASSED
+tests/test_data_loader.py::test_arriving_early_does_not_count_as_waiting_for_the_doctor PASSED
+tests/test_data_loader.py::test_missing_file_says_how_to_fix_it PASSED
+tests/test_data_loader.py::test_missing_column_is_named PASSED
+tests/test_explain.py::test_the_cause_found_is_the_cause_planted PASSED
+tests/test_explain.py::test_replay_reproduces_the_recorded_wait_before_changing_anything[AIR] PASSED
+tests/test_explain.py::test_replay_reproduces_the_recorded_wait_before_changing_anything[HAR] PASSED
+tests/test_explain.py::test_replay_reproduces_the_recorded_wait_before_changing_anything[OLD] PASSED
+tests/test_explain.py::test_replay_reproduces_the_recorded_wait_before_changing_anything[UNI] PASSED
+tests/test_explain.py::test_one_station_queue_by_hand PASSED
+tests/test_explain.py::test_two_station_queue_by_hand PASSED
+tests/test_explain.py::test_second_station_only_helps_once_it_opens PASSED
+tests/test_explain.py::test_a_slot_within_target_gets_no_cause PASSED
+tests/test_explain.py::test_panel_numbers_agree_with_each_other PASSED
+======================== 34 passed, 1 warning in 4.85s =========================
