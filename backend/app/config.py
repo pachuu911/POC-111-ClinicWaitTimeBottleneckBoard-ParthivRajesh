@@ -1,10 +1,13 @@
-"""Stage definitions, default targets and file locations."""
+"""Stage definitions, default targets, file locations and environment settings."""
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = ROOT / "data" / "fixtures"
-FRONTEND_DIST = ROOT / "frontend" / "dist"
+FIXTURES = Path(os.getenv("FIXTURE_DIR", ROOT / "data" / "fixtures"))
+
+# Only needed if a browser calls this API directly. The web app calls it server-side.
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 # The patient journey, in order. A stage is "waiting for X", then "being served by X".
 #   queue_from : the timestamp at which the wait begins

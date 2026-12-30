@@ -100,7 +100,7 @@ def build_waits(visits: pd.DataFrame) -> pd.DataFrame:
         reached = visits[visits[cols["start"]].notna()]
         df = reached[keep].copy()
         df["stage"] = stage
-        queue_from = reached[cols["queue_from"]]
+        queue_from = df["ready_at"] = reached[cols["queue_from"]]
         if stage == "doctor":
             # Arriving early is not a delay: a booked patient's wait for the doctor
             # starts at the appointment time if they were ready before it.
@@ -116,7 +116,7 @@ def build_waits(visits: pd.DataFrame) -> pd.DataFrame:
         frames.append(df)
     waits = pd.concat(frames, ignore_index=True)
     waits["date"] = waits["queue_from"].dt.normalize()
-    waits["weekday"] = waits["queue_from"].dt.weekday
+    waits["weekday"] = waits["queue_from"].dt.day_of_week
     waits["hour"] = waits["queue_from"].dt.hour.clip(lower=8, upper=20)
     waits["active"] = active_stations(waits)
     return waits
